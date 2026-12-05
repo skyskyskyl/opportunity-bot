@@ -37,3 +37,9 @@ python3 tracker.py migrate ../summer2027-daily/checked.json
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
