@@ -1,0 +1,32 @@
+{
+  "project_name": "大学机会追踪助手（通用本科生）",
+  "subject_prefix": "[机会追踪简报]",
+  "target_cycles": ["2027", "Summer 2027", "2027 暑假"],
+  "language": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "upcoming_window_days": 14,
+  "enabled_kinds": ["research", "internship", "fellowship", "person", "lab"],
+  "include_keywords": {
+    "undergraduate": 6,
+    "summer research": 8,
+    "internship": 8,
+    "fellowship": 6,
+    "remote": 5,
+    "stipend": 5,
+    "暑期科研": 8,
+    "实习": 8
+  },
+  "exclude_keywords": {
+    "phd only": 7,
+    "postdoc": 8,
+    "仅限博士": 7
+  },
+  "region_weights": {
+    "US-CA": 2,
+    "US-NE": 2,
+    "China": 3,
+    "HK": 3,
+    "Remote": 3,
+    "Other": 0
+  }
+}

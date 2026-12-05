@@ -1,0 +1,35 @@
+{
+  "project_name": "CS / AI 科研与实习追踪",
+  "subject_prefix": "[CS机会日报]",
+  "target_cycles": ["2027", "Summer 2027", "SWE 2027"],
+  "language": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "upcoming_window_days": 14,
+  "enabled_kinds": ["research", "internship", "fellowship", "person", "lab"],
+  "include_keywords": {
+    "machine learning": 9,
+    "systems": 8,
+    "nlp": 8,
+    "software engineering intern": 9,
+    "research intern": 9,
+    "undergraduate": 6,
+    "reu": 7,
+    "open source": 5,
+    "remote": 4,
+    "stipend": 5
+  },
+  "exclude_keywords": {
+    "phd only": 7,
+    "postdoc": 9,
+    "staff engineer": 9,
+    "senior manager": 10
+  },
+  "region_weights": {
+    "US-CA": 4,
+    "US-NE": 3,
+    "China": 3,
+    "HK": 2,
+    "Remote": 4,
+    "Other": 0
+  }
+}

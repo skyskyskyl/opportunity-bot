@@ -1,0 +1,6 @@
+# Local runtime data and caches
+data/
+__pycache__/
+*.pyc
+.DS_Store
+PROMPT*.md

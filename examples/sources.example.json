@@ -1,0 +1,28 @@
+[
+  {
+    "id": "arxiv-cs-cl",
+    "name": "arXiv Computation and Language (cs.CL)",
+    "type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.CL",
+    "default_kind": "research",
+    "region": "Other",
+    "enabled": true,
+    "last_fetched": "",
+    "last_found_count": 0
+  },
+  {
+    "id": "dept-faculty-list",
+    "name": "示例院系 Faculty 列表监控",
+    "type": "link_watcher",
+    "url": "https://example.edu/department/people",
+    "default_kind": "person",
+    "region": "US-CA",
+    "url_include_regex": "/people/",
+    "url_exclude_regex": "mailto:|#",
+    "same_domain_only": true,
+    "seed_on_first_run": true,
+    "enabled": false,
+    "last_fetched": "",
+    "last_found_count": 0
+  }
+]

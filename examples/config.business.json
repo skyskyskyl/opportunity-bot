@@ -1,0 +1,36 @@
+{
+  "project_name": "商科 / 金融 / 经济机会追踪",
+  "subject_prefix": "[商科机会简报]",
+  "target_cycles": ["2027", "Summer 2027", "2027 暑期实习"],
+  "language": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "upcoming_window_days": 14,
+  "enabled_kinds": ["internship", "research", "fellowship", "person"],
+  "include_keywords": {
+    "summer analyst": 9,
+    "consulting": 8,
+    "investment banking": 8,
+    "quantitative": 7,
+    "data analysis": 7,
+    "economics": 8,
+    "research assistant": 8,
+    "实习": 8,
+    "行研": 8,
+    "咨询": 8,
+    "数据分析": 7
+  },
+  "exclude_keywords": {
+    "phd only": 7,
+    "mba only": 8,
+    "vice president": 9,
+    "仅限博士": 7
+  },
+  "region_weights": {
+    "US-NE": 4,
+    "US-CA": 3,
+    "HK": 4,
+    "China": 4,
+    "Remote": 2,
+    "Other": 0
+  }
+}

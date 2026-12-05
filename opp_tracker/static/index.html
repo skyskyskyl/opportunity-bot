@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpportunityBot</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger: #dc2626;
+    --success: #059669;
+    --warn-bg: #fff7ed;
+    --warn-fg: #9a3412;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-header {
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-header:hover { background: rgba(255,255,255,0.18); }
+  .btn-header-danger { border-color: #fca5a5; color: #fecaca; }
+  .btn-header-danger:hover { background: rgba(220,38,38,0.35); color: #fff; }
+  nav.tabs {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 8px;
+  }
+  nav.tabs button {
+    border: none;
+    background: none;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  nav.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
+  main, .onboarding-wrap { max-width: 1060px; margin: 20px auto; padding: 0 20px 60px; }
+  .onboarding-wrap { max-width: 760px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .section-label { font-size: 13px; font-weight: 600; color: var(--text); margin: 14px 0 8px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  input[type="text"], input[type="time"], input[type="number"], select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  button.btn, a.btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button.btn:hover, a.btn:hover { background: #f1f5f9; }
+  button.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.btn-primary:hover { background: var(--primary-hover); }
+  button.btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  button.btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  button.btn-danger { color: var(--danger); border-color: #fecaca; }
+  button.btn-sm { padding: 4px 9px; font-size: 12px; }
+  button.btn-lg { padding: 10px 20px; font-size: 14px; font-weight: 600; }
+
+  /* Digest Layout */
+  .digest-layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 740px) {
+    .digest-layout { grid-template-columns: 1fr; }
+  }
+  .date-list { display: flex; flex-direction: column; gap: 6px; }
+  .date-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .date-item:hover { border-color: #93c5fd; }
+  .date-item.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+  .unread-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .digest-sec { margin-top: 18px; }
+  .digest-sec h3 {
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--text);
+  }
+  .digest-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .digest-entry.entry-open { border-left: 4px solid #10b981; background: #f0fdf4; }
+  .digest-entry.entry-ddl { border-left: 4px solid #dc2626; background: #fef2f2; }
+  .entry-title { font-size: 14.5px; font-weight: 600; margin-bottom: 4px; }
+  .entry-meta { font-size: 12.5px; color: var(--muted); }
+
+  .major-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 10px; font-size: 13px; cursor: pointer; background: #fff;
+    user-select: none;
+  }
+  .chip:hover { border-color: #93c5fd; }
+  .chip.selected { border-color: var(--primary); background: #eff6ff; color: #1d4ed8; font-weight: 500; }
+  .chip input { margin: 0; }
+  .kw-row {
+    display: flex; align-items: center; gap: 8px; padding: 5px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .kw-name { min-width: 120px; font-size: 13px; font-weight: 500; }
+  .kw-row input[type="range"] { flex: 1; }
+  .kw-row input[type="number"] { width: 58px; text-align: center; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; margin: 1px 3px 1px 0;
+  }
+  .badge-high { background: #dcfce7; color: #166534; }
+  .badge-mid { background: #dbeafe; color: #1e40af; }
+  .badge-low { background: #f1f5f9; color: #475569; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #fed7aa; }
+  .badge-open { background: #dcfce7; color: #065f46; }
+  .badge-ddl { background: #fee2e2; color: #991b1b; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); background: #f8fafc; }
+  .step-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .step-tag {
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: #e2e8f0; color: #475569;
+  }
+  .step-tag.active { background: var(--primary); color: #fff; }
+  details.advanced {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    margin-top: 10px;
+  }
+  details.advanced summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #0f172a; color: #fff; padding: 9px 16px;
+    border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.2s;
+    pointer-events: none; z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+  .shutdown-screen {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.92); color: #fff;
+    display: none; align-items: center; justify-content: center; text-align: center; z-index: 2000;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hdrTitle">OpportunityBot</h1>
+  <div class="header-right">
+    <button class="btn-header" id="btnLangToggle" onclick="toggleLanguage()">English</button>
+    <button class="btn-header" data-i18n="hdr_onboarding" onclick="enterOnboarding()">新手引导</button>
+    <button class="btn-header btn-header-danger" data-i18n="hdr_shutdown" onclick="shutdownApp()">安全关闭</button>
+  </div>
+</header>
+
+<!-- First-Run 3-Step Onboarding -->
+<div id="onboardingView" class="onboarding-wrap" style="display:none">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0" data-i18n="wiz_title">初始设置</h2>
+      <button class="btn btn-sm" data-i18n="wiz_skip" onclick="skipOnboarding()">跳过</button>
+    </div>
+    <div class="step-bar">
+      <span class="step-tag active" id="wTag1" data-i18n="wiz_step1">1. 专业与类型</span>
+      <span class="step-tag" id="wTag2" data-i18n="wiz_step2">2. 关键词</span>
+      <span class="step-tag" id="wTag3" data-i18n="wiz_step3">3. 每日检查与桌面通知</span>
+    </div>
+
+    <div id="wStep1">
+      <div class="section-label" data-i18n="wiz_major_label">我的专业（可多选）</div>
+      <div class="major-grid" id="wMajorGrid"></div>
+      <div class="row" id="wCustomMajorRow" style="display:none;margin-top:8px">
+        <input type="text" id="wCustomMajor" data-i18n-placeholder="custom_major_ph" placeholder="自定义专业名称" style="min-width:240px" />
+      </div>
+      <div class="section-label" data-i18n="kinds_label">我想找的类型</div>
+      <div class="row" id="wKinds"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-primary" data-i18n="btn_next" onclick="wizardNext(2)">下一步</button>
+      </div>
+    </div>
+
+    <div id="wStep2" style="display:none">
+      <div class="section-label" data-i18n="wiz_inc_label">想找的关键词（逗号分隔）</div>
+      <input type="text" id="wIncKws" data-i18n-placeholder="wiz_inc_ph" placeholder="例如：实习, 暑期科研, 数据分析" style="width:100%" />
+      <div class="section-label" data-i18n="wiz_exc_label">不想看到的词（逗号分隔，选填）</div>
+      <input type="text" id="wExcKws" data-i18n-placeholder="wiz_exc_ph" placeholder="例如：仅限博士, postdoc" style="width:100%" />
+      <div class="row" style="justify-content:space-between;margin-top:16px">
+        <button class="btn" data-i18n="btn_prev" onclick="wizardNext(1)">上一步</button>
+        <button class="btn btn-primary" data-i18n="btn_next" onclick="wizardNext(3)">下一步</button>
+      </div>
+    </div>
+
+    <div id="wStep3" style="display:none">
+      <div class="row">
+        <label style="font-size:13px"><span data-i18n="wiz_time_label">每日自动检查时间：</span><input type="time" id="wCheckTime" value="08:00" /></label>
+        <label class="chip selected"><input type="checkbox" id="wDesktopNotify" checked /> <span data-i18n="wiz_notify_label">开启桌面通知</span></label>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:16px">
+        <button class="btn" data-i18n="btn_prev" onclick="wizardNext(2)">上一步</button>
+        <button class="btn btn-success" data-i18n="btn_finish" onclick="finishWizard()">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Workspace -->
+<div id="mainWorkspace" style="display:none">
+  <nav class="tabs">
+    <button class="active" data-tab="digests" id="tabBtnDigests"><span data-i18n="tab_digests">每日日报</span> <span id="navUnreadBadge"></span></button>
+    <button data-tab="settings" id="tabBtnSettings" data-i18n="tab_settings">设置与盯紧网址</button>
+  </nav>
+
+  <main>
+    <!-- VIEW 1: Daily Digests (Default Home) -->
+    <section id="tab-digests" class="panel active">
+      <div class="card" style="padding:14px 18px">
+        <div class="row" style="justify-content:space-between;margin:0">
+          <strong style="font-size:15px" data-i18n="tab_digests">每日日报</strong>
+          <button class="btn btn-primary btn-lg" id="btnRunDigest" data-i18n="btn_run_digest" onclick="runDigestNow()">立即搜索并生成今日日报</button>
+        </div>
+      </div>
+
+      <div class="digest-layout">
+        <div class="card" style="padding:14px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--muted)" data-i18n="history_dates">历史日期</div>
+          <div id="digestDateList" class="date-list"></div>
+        </div>
+
+        <div class="card" id="digestReaderCard">
+          <div id="digestReaderBody" class="muted" style="text-align:center;padding:36px 12px" data-i18n="empty_digest_hint">
+            还没有日报，先添加几个网址再点上方按钮生成。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Settings & Watched URLs -->
+    <section id="tab-settings" class="panel">
+      <div class="card">
+        <h2 data-i18n="settings_title">我的设置</h2>
+
+        <div class="section-label" style="margin-top:0" data-i18n="sec_search_notify">全网搜索、定时与桌面通知</div>
+        <div class="row">
+          <label class="chip"><input type="checkbox" id="cfgAutoSearch" /> <span data-i18n="lbl_auto_search">全网自动搜索</span></label>
+          <label class="chip"><input type="checkbox" id="cfgAutoCheck" /> <span data-i18n="lbl_auto_check">每日自动检查</span></label>
+          <input type="time" id="cfgCheckTime" value="08:00" />
+          <label class="chip"><input type="checkbox" id="cfgDesktopNotify" /> <span data-i18n="lbl_desktop_notify">系统桌面通知</span></label>
+          <button class="btn btn-sm" data-i18n="btn_test_notify" onclick="testDesktopNotify()">发送测试通知</button>
+          <button class="btn btn-sm" id="btnBrowserNotify" data-i18n="btn_browser_notify" onclick="enableBrowserNotify()">开启浏览器通知</button>
+        </div>
+
+        <div class="row" style="justify-content:space-between;margin-top:14px;margin-bottom:6px">
+          <div class="section-label" style="margin:0" data-i18n="sec_major">我的专业</div>
+          <button class="btn btn-sm" data-i18n="btn_fill_major_kws" onclick="applySelectedMajors()">填入所选专业推荐词</button>
+        </div>
+        <div class="major-grid" id="profileMajorGrid"></div>
+        <div class="row" id="pCustomMajorRow" style="display:none;margin-top:8px">
+          <input type="text" id="pCustomMajor" data-i18n-placeholder="custom_major_ph" placeholder="自定义专业名称" style="min-width:240px" />
+        </div>
+
+        <div class="section-label" data-i18n="kinds_label">我想找的类型</div>
+        <div class="row" id="kindsContainer"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="section-label" data-i18n="sec_inc_kws">想找的词（权重 1–10）</div>
+            <div id="incKeywords"></div>
+            <div class="row" style="margin-top:8px">
+              <input type="text" id="addIncKw" data-i18n-placeholder="ph_keyword" placeholder="关键词" style="flex:1" />
+              <input type="number" id="addIncWt" value="7" min="1" max="10" style="width:62px" />
+              <button class="btn btn-sm" data-i18n="btn_add" onclick="addKeyword('include')">添加</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label" data-i18n="sec_exc_kws">不想看到的词（扣分 1–10）</div>
+            <div id="excKeywords"></div>
+            <div class="row" style="margin-top:8px">
+              <input type="text" id="addExcKw" data-i18n-placeholder="ph_exclude_kw" placeholder="过滤词" style="flex:1" />
+              <input type="number" id="addExcWt" value="7" min="1" max="10" style="width:62px" />
+              <button class="btn btn-sm" data-i18n="btn_add" onclick="addKeyword('exclude')">添加</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label" data-i18n="sec_flags">资格提醒开关</div>
+        <div class="row" id="flagsContainer"></div>
+
+        <div style="margin-top:16px">
+          <button class="btn btn-primary" data-i18n="btn_save_settings" onclick="saveSettings()">保存设置</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="watched_title">我盯紧的网址</h2>
+        <div class="row">
+          <input type="text" id="newName" data-i18n-placeholder="ph_name_req" placeholder="名称 *" style="flex:1;min-width:180px" />
+          <input type="text" id="newUrl" data-i18n-placeholder="ph_url_req" placeholder="网址 *（https://...）" style="flex:2;min-width:220px" />
+          <select id="newKind"></select>
+          <input type="text" id="newDeadline" data-i18n-placeholder="ph_deadline_opt" placeholder="截止日（选填）" style="width:130px" />
+          <button class="btn btn-primary" data-i18n="btn_add" onclick="addItem()">添加</button>
+        </div>
+
+        <div style="overflow-x:auto;margin-top:8px">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="col_name">名称</th>
+                <th style="width:86px" data-i18n="col_kind">类型</th>
+                <th style="width:84px" data-i18n="col_status">状态</th>
+                <th data-i18n="col_match">匹配度 / 风险提示</th>
+                <th style="width:110px" data-i18n="col_deadline">截止日</th>
+                <th style="width:170px" data-i18n="col_actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary data-i18n="adv_summary">高级设置（自动来源与导出）</summary>
+        <div style="margin-top:12px">
+          <div class="row" style="justify-content:space-between">
+            <strong style="font-size:13px" data-i18n="adv_sources">自动巡检来源（RSS / 汇总页）</strong>
+            <div class="row" style="margin:0">
+              <a class="btn btn-sm" href="/api/export/ics" data-i18n="btn_export_ics">导出日历 (.ics)</a>
+              <a class="btn btn-sm" href="/api/export/csv" data-i18n="btn_export_csv">导出表格 (.csv)</a>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input type="text" id="srcName" data-i18n-placeholder="ph_name" placeholder="名称" style="flex:1" />
+            <input type="text" id="srcUrl" data-i18n-placeholder="ph_url" placeholder="网址" style="flex:2" />
+            <select id="srcType">
+              <option value="link_watcher" data-i18n="opt_link_watcher">汇总页</option>
+              <option value="rss">RSS</option>
+            </select>
+            <button class="btn btn-sm" data-i18n="btn_add" onclick="addSource()">添加</button>
+          </div>
+          <div id="sourcesList" class="muted"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="shutdownScreen" class="shutdown-screen">
+  <div>
+    <h2 data-i18n="shutdown_title">程序已安全关闭</h2>
+    <p style="color:#cbd5e1" data-i18n="shutdown_desc">可直接关闭此网页标签。</p>
+  </div>
+</div>
+
+<script>
+let state = {
+  config: null,
+  majors: [],
+  wizardMajors: new Set(),
+  items: [],
+  sources: [],
+  digests: [],
+  activeDigestDate: null,
+  activeDigestDetail: null,
+};
+
+const I18N = {
+  'zh-CN': {
+    lang_toggle: 'English',
+    hdr_onboarding: '新手引导',
+    hdr_shutdown: '安全关闭',
+    wiz_title: '初始设置',
+    wiz_skip: '跳过',
+    wiz_step1: '1. 专业与类型',
+    wiz_step2: '2. 关键词',
+    wiz_step3: '3. 每日检查与桌面通知',
+    wiz_major_label: '我的专业（可多选）',
+    custom_major_ph: '自定义专业名称',
+    kinds_label: '我想找的类型',
+    btn_next: '下一步',
+    btn_prev: '上一步',
+    btn_finish: '完成',
+    wiz_inc_label: '想找的关键词（逗号分隔）',
+    wiz_inc_ph: '例如：实习, 暑期科研, 数据分析',
+    wiz_exc_label: '不想看到的词（逗号分隔，选填）',
+    wiz_exc_ph: '例如：仅限博士, postdoc',
+    wiz_time_label: '每日自动检查时间：',
+    wiz_notify_label: '开启桌面通知',
+    tab_digests: '每日日报',
+    tab_settings: '设置与盯紧网址',
+    btn_run_digest: '立即搜索并生成今日日报',
+    btn_running_digest: '正在全网搜索并生成日报...',
+    history_dates: '历史日期',
+    empty_digest_hint: '还没有日报，点击上方按钮即可自动全网搜索并生成。',
+    btn_go_settings: '去设置关键词/网址',
+    no_records: '暂无记录',
+    unread_title: '未读',
+    net_notice: '网络提示：',
+    digest_summary: '今日概览：{changed} 项更新/开放、{upcoming} 项即将截止、{opps} 项机会、{people} 项教授/实验室。',
+    digest_summary_errs: '（提示：本次抓取有 {n} 项网络错误）',
+    sec_changed: '状态变更与已开放',
+    tag_open_signal: '疑似已开放',
+    tag_page_updated: '页面更新',
+    btn_open_site: '直达官网',
+    empty_changed: '今日无变更。',
+    sec_upcoming: '即将截止提醒',
+    due_today: '今天截止',
+    days_left: '剩余 {n} 天',
+    days_left_short: '剩{n}天',
+    empty_upcoming: '近期无即将截止项目。',
+    sec_opps: '新发现与盯紧机会',
+    pts_suffix: '分',
+    empty_opps: '暂无机会。',
+    sec_people: '教授与实验室',
+    empty_people: '暂无记录。',
+    settings_title: '我的设置',
+    sec_search_notify: '全网搜索、定时与桌面通知',
+    lbl_auto_search: '全网自动搜索',
+    lbl_auto_check: '每日自动检查',
+    lbl_desktop_notify: '系统桌面通知',
+    btn_test_notify: '发送测试通知',
+    btn_browser_notify: '开启浏览器通知',
+    sec_major: '我的专业',
+    btn_fill_major_kws: '填入所选专业推荐词',
+    sec_inc_kws: '想找的词（权重 1-10）',
+    ph_keyword: '关键词',
+    sec_exc_kws: '不想看到的词（扣分 1-10）',
+    ph_exclude_kw: '过滤词',
+    btn_add: '添加',
+    btn_del_short: '删',
+    empty_list: '暂无',
+    sec_flags: '资格提醒开关',
+    btn_save_settings: '保存设置',
+    watched_title: '我盯紧的网址',
+    ph_name_req: '名称 *',
+    ph_url_req: '网址 *（https://...）',
+    ph_deadline_opt: '截止日（选填）',
+    col_name: '名称',
+    col_kind: '类型',
+    col_status: '状态',
+    col_match: '匹配度 / 风险提示',
+    col_deadline: '截止日',
+    col_actions: '操作',
+    empty_watched: '暂无盯紧的网址',
+    st_excluded: '已忽略',
+    st_open: '已开放',
+    st_watching: '盯紧中',
+    st_pending: '待查看',
+    btn_open: '打开',
+    btn_ignore: '忽略',
+    btn_delete: '删除',
+    adv_summary: '高级设置（自动来源与导出）',
+    adv_sources: '自动巡检来源（RSS / 汇总页）',
+    btn_export_ics: '导出日历 (.ics)',
+    btn_export_csv: '导出表格 (.csv)',
+    ph_name: '名称',
+    ph_url: '网址',
+    opt_link_watcher: '汇总页',
+    empty_sources: '暂无来源',
+    shutdown_title: '程序已安全关闭',
+    shutdown_desc: '可直接关闭此网页标签。',
+    toast_saved: '设置已保存',
+    toast_digest_partial: '日报已生成（部分网络请求失败，详见日报提示）',
+    toast_digest_ok: '今日日报已生成',
+    toast_error: '出错：',
+    toast_load_fail: '加载失败：',
+    toast_no_browser_notify: '当前浏览器不支持网页通知',
+    toast_browser_notify_on: '已开启浏览器通知',
+    toast_browser_notify_denied: '浏览器未授予通知权限',
+    toast_desktop_notify_ok: '已发送系统桌面通知',
+    toast_desktop_notify_fail: '通知发送失败',
+    toast_majors_applied: '已填入推荐词',
+    toast_need_name_url: '请填写名称和网址',
+    toast_added: '已添加',
+    toast_ignored: '已忽略',
+    toast_deleted: '已删除',
+    toast_need_url: '请填写网址',
+    toast_source_added: '已添加来源',
+    toast_lang_switched: '已切换为中文',
+    confirm_shutdown: '确认关闭程序？',
+    notif_digest_sub: '今日日报已生成（{date}）',
+    notif_click_detail: '点击查看详情',
+    notif_browser_on_sub: '浏览器通知已开启',
+    notif_browser_on_body: '生成新日报时将自动提醒',
+    notif_test_sub: '桌面通知测试',
+    notif_test_body: '通知功能正常',
+    req_failed: '请求失败 ',
+  },
+  'en': {
+    lang_toggle: '中文',
+    hdr_onboarding: 'Setup Guide',
+    hdr_shutdown: 'Shut Down',
+    wiz_title: 'Initial Setup',
+    wiz_skip: 'Skip',
+    wiz_step1: '1. Major & Types',
+    wiz_step2: '2. Keywords',
+    wiz_step3: '3. Schedule & Notifications',
+    wiz_major_label: 'Your Major (Multi-select)',
+    custom_major_ph: 'Custom major name',
+    kinds_label: 'What Are You Looking For',
+    btn_next: 'Next',
+    btn_prev: 'Back',
+    btn_finish: 'Finish',
+    wiz_inc_label: 'Target Keywords (comma-separated)',
+    wiz_inc_ph: 'e.g., internship, summer research, data science',
+    wiz_exc_label: 'Exclude Keywords (comma-separated, optional)',
+    wiz_exc_ph: 'e.g., PhD only, postdoc',
+    wiz_time_label: 'Daily auto-check time: ',
+    wiz_notify_label: 'Enable desktop notifications',
+    tab_digests: 'Daily Digests',
+    tab_settings: 'Settings & Watched URLs',
+    btn_run_digest: 'Search & Generate Today\'s Digest',
+    btn_running_digest: 'Searching web & generating digest...',
+    history_dates: 'Archive',
+    empty_digest_hint: 'No digests yet. Click the button above to search and generate today\'s digest.',
+    btn_go_settings: 'Configure Keywords / URLs',
+    no_records: 'No records',
+    unread_title: 'Unread',
+    net_notice: 'Network notice: ',
+    digest_summary: 'Summary: {changed} updated/open, {upcoming} upcoming deadlines, {opps} opportunities, {people} faculty/labs.',
+    digest_summary_errs: ' (Note: {n} network error(s) occurred)',
+    sec_changed: 'Status Changes & Open Signals',
+    tag_open_signal: 'Open Signal',
+    tag_page_updated: 'Updated',
+    btn_open_site: 'Visit Site',
+    empty_changed: 'No page changes today.',
+    sec_upcoming: 'Upcoming Deadlines',
+    due_today: 'Due today',
+    days_left: '{n} days left',
+    days_left_short: '{n}d left',
+    empty_upcoming: 'No upcoming deadlines.',
+    sec_opps: 'Opportunities',
+    pts_suffix: ' pts',
+    empty_opps: 'No opportunities yet.',
+    sec_people: 'Faculty & Labs',
+    empty_people: 'No records yet.',
+    settings_title: 'My Settings',
+    sec_search_notify: 'Auto Search, Schedule & Notifications',
+    lbl_auto_search: 'Auto Web Search',
+    lbl_auto_check: 'Daily Auto Check',
+    lbl_desktop_notify: 'Desktop Notifications',
+    btn_test_notify: 'Test Notification',
+    btn_browser_notify: 'Browser Notifications',
+    sec_major: 'My Major',
+    btn_fill_major_kws: 'Fill Suggested Keywords',
+    sec_inc_kws: 'Target Keywords (Weight 1-10)',
+    ph_keyword: 'Keyword',
+    sec_exc_kws: 'Exclude Keywords (Penalty 1-10)',
+    ph_exclude_kw: 'Exclude word',
+    btn_add: 'Add',
+    btn_del_short: 'Del',
+    empty_list: 'None',
+    sec_flags: 'Eligibility Alerts',
+    btn_save_settings: 'Save Settings',
+    watched_title: 'Watched URLs',
+    ph_name_req: 'Name *',
+    ph_url_req: 'URL * (https://...)',
+    ph_deadline_opt: 'Deadline (optional)',
+    col_name: 'Name',
+    col_kind: 'Type',
+    col_status: 'Status',
+    col_match: 'Score / Alerts',
+    col_deadline: 'Deadline',
+    col_actions: 'Actions',
+    empty_watched: 'No watched URLs yet',
+    st_excluded: 'Ignored',
+    st_open: 'Open',
+    st_watching: 'Watching',
+    st_pending: 'Pending',
+    btn_open: 'Open',
+    btn_ignore: 'Ignore',
+    btn_delete: 'Delete',
+    adv_summary: 'Advanced (Auto Sources & Export)',
+    adv_sources: 'Auto Sources (RSS / Link Watcher)',
+    btn_export_ics: 'Export Calendar (.ics)',
+    btn_export_csv: 'Export CSV (.csv)',
+    ph_name: 'Name',
+    ph_url: 'URL',
+    opt_link_watcher: 'Link Watcher',
+    empty_sources: 'No sources',
+    shutdown_title: 'OpportunityBot Shut Down Safely',
+    shutdown_desc: 'You may close this browser tab.',
+    toast_saved: 'Settings saved',
+    toast_digest_partial: 'Digest generated (some network requests failed; see notice)',
+    toast_digest_ok: 'Today\'s digest is ready',
+    toast_error: 'Error: ',
+    toast_load_fail: 'Failed to load: ',
+    toast_no_browser_notify: 'Browser notifications are not supported',
+    toast_browser_notify_on: 'Browser notifications enabled',
+    toast_browser_notify_denied: 'Notification permission denied',
+    toast_desktop_notify_ok: 'Desktop notification sent',
+    toast_desktop_notify_fail: 'Notification failed',
+    toast_majors_applied: 'Suggested keywords added',
+    toast_need_name_url: 'Please enter a name and URL',
+    toast_added: 'Added',
+    toast_ignored: 'Ignored',
+    toast_deleted: 'Deleted',
+    toast_need_url: 'Please enter a URL',
+    toast_source_added: 'Source added',
+    toast_lang_switched: 'Switched to English',
+    confirm_shutdown: 'Shut down OpportunityBot?',
+    notif_digest_sub: 'Daily digest ready ({date})',
+    notif_click_detail: 'Click to view details',
+    notif_browser_on_sub: 'Browser notifications enabled',
+    notif_browser_on_body: 'You will be notified when a new digest is ready',
+    notif_test_sub: 'Notification Test',
+    notif_test_body: 'Notifications are working',
+    req_failed: 'Request failed ',
+  },
+};
+
+const FLAG_EN_MAP = {
+  '[高匹配]': '[High Match]',
+  '[注意: 疑似限公民/绿卡]': '[Notice: Citizenship / Green Card]',
+  '[注意: 疑似限高年级/研究生]': '[Notice: Upper-Year / Graduate Only]',
+  '[注意: 疑似收费项目]': '[Notice: Fee-Paying Program]',
+  '[注意: 疑似需学校提名]': '[Notice: Institutional Nomination]',
+};
+
+function currentLang() {
+  const raw = (state.config && state.config.language) || 'zh-CN';
+  return String(raw).toLowerCase().startsWith('en') ? 'en' : 'zh-CN';
+}
+
+function t(key, vars = {}) {
+  const dict = I18N[currentLang()] || I18N['zh-CN'];
+  let str = dict[key] !== undefined ? dict[key] : (I18N['zh-CN'][key] || key);
+  Object.entries(vars).forEach(([k, v]) => {
+    str = str.replace('{' + k + '}', String(v));
+  });
+  return str;
+}
+
+function applyStaticI18n() {
+  const lang = currentLang();
+  document.documentElement.lang = lang;
+  const langBtn = document.getElementById('btnLangToggle');
+  if (langBtn) langBtn.textContent = t('lang_toggle');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.setAttribute('placeholder', t(key));
+  });
+}
+
+async function toggleLanguage() {
+  if (!state.config) return;
+  const next = currentLang() === 'en' ? 'zh-CN' : 'en';
+  state.config.language = next;
+  applyStaticI18n();
+  renderAll();
+  if (document.getElementById('onboardingView').style.display !== 'none') {
+    renderWizardMajors();
+    renderWizardKinds();
+  }
+  if (state.activeDigestDetail) {
+    renderDigestReader(state.activeDigestDetail);
+  }
+  try {
+    await api('/api/config', { method: 'PUT', body: JSON.stringify(state.config) });
+    toast(t('toast_lang_switched'));
+  } catch (e) {
+    toast(t('toast_error') + e.message);
+  }
+}
+
+function majorName(m) {
+  return currentLang() === 'en' ? (m.name_en || m.name) : m.name;
+}
+
+function flagToggleLabel(f) {
+  if (currentLang() === 'en') {
+    const base = f.label_en || FLAG_EN_MAP[f.label] || f.label;
+    return base.replace(/^\[Notice:\s*/i, 'Alert: ').replace(/\]$/, '');
+  }
+  return f.label.replace(/^\[注意:\s*/, '提醒').replace(/\]$/, '');
+}
+
+function displayFlag(fStr) {
+  if (currentLang() !== 'en') return fStr;
+  if (FLAG_EN_MAP[fStr]) return FLAG_EN_MAP[fStr];
+  const cfgFlag = (state.config && state.config.eligibility_flags || []).find(x => x.label === fStr);
+  if (cfgFlag && cfgFlag.label_en) return cfgFlag.label_en;
+  if (fStr.startsWith('[过滤:')) return fStr.replace('[过滤:', '[Filtered:');
+  return fStr;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || (t('req_failed') + res.status));
+  return data;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function kindLabel(id) {
+  const found = (state.config.available_kinds || []).find(k => k.id === id);
+  if (!found) return id;
+  return currentLang() === 'en' ? (found.label_en || found.label || id) : (found.label || id);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('main .panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+}
+
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function itemStatusDisplay(it) {
+  if (it.status === 'excluded') return { cls: 'badge-low', text: t('st_excluded') };
+  if ((it.signals || []).includes('OPEN_SIGNAL')) return { cls: 'badge-open', text: t('st_open') };
+  if (it.watch || it.status === 'watching') return { cls: 'badge-mid', text: t('st_watching') };
+  return { cls: 'badge-low', text: t('st_pending') };
+}
+
+async function loadAll() {
+  const [cfg, majorRes, itemsRes, srcRes, digRes] = await Promise.all([
+    api('/api/config'),
+    api('/api/majors'),
+    api('/api/items'),
+    api('/api/sources'),
+    api('/api/digests'),
+  ]);
+  state.config = cfg;
+  state.majors = majorRes.majors || [];
+  state.items = itemsRes.items || [];
+  state.sources = srcRes.sources || [];
+  state.digests = digRes.digests || [];
+
+  if (!cfg.onboarding_completed) {
+    enterOnboarding();
+  } else {
+    showMainWorkspace();
+  }
+  applyStaticI18n();
+  renderAll();
+  if (state.digests.length && !state.activeDigestDate) {
+    await selectDigest(state.digests[0].date, false);
+  }
+}
+
+function enterOnboarding() {
+  state.wizardMajors = new Set(state.config.selected_majors || []);
+  document.getElementById('onboardingView').style.display = 'block';
+  document.getElementById('mainWorkspace').style.display = 'none';
+  document.getElementById('wCustomMajor').value = state.config.custom_major || '';
+  document.getElementById('wIncKws').value = Object.keys(state.config.include_keywords || {}).join(', ');
+  document.getElementById('wExcKws').value = Object.keys(state.config.exclude_keywords || {}).join(', ');
+  document.getElementById('wCheckTime').value = state.config.daily_check_time || '08:00';
+  document.getElementById('wDesktopNotify').checked = state.config.desktop_notify_enabled !== false;
+  applyStaticI18n();
+  renderWizardMajors();
+  renderWizardKinds();
+  wizardNext(1);
+}
+
+function showMainWorkspace() {
+  document.getElementById('onboardingView').style.display = 'none';
+  document.getElementById('mainWorkspace').style.display = 'block';
+}
+
+async function skipOnboarding() {
+  state.config.onboarding_completed = true;
+  await api('/api/config', { method: 'PUT', body: JSON.stringify(state.config) });
+  showMainWorkspace();
+  renderAll();
+}
+
+function renderWizardMajors() {
+  document.getElementById('wMajorGrid').innerHTML = state.majors.map(m => {
+    const sel = state.wizardMajors.has(m.id);
+    return `<label class="chip ${sel ? 'selected' : ''}">
+      <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleWizardMajor('${esc(m.id)}', this.checked)" />
+      ${esc(majorName(m))}
+    </label>`;
+  }).join('');
+  document.getElementById('wCustomMajorRow').style.display = state.wizardMajors.has('other') ? 'flex' : 'none';
+}
+
+function toggleWizardMajor(id, checked) {
+  if (checked) state.wizardMajors.add(id); else state.wizardMajors.delete(id);
+  renderWizardMajors();
+}
+
+function renderWizardKinds() {
+  const enabled = new Set(state.config.enabled_kinds || []);
+  document.getElementById('wKinds').innerHTML = (state.config.available_kinds || []).map(k => `
+    <label class="chip ${enabled.has(k.id) ? 'selected' : ''}">
+      <input type="checkbox" class="w-kind-cb" value="${esc(k.id)}" ${enabled.has(k.id) ? 'checked' : ''} />
+      ${esc(kindLabel(k.id))}
+    </label>
+  `).join('');
+}
+
+function wizardNext(step) {
+  [1, 2, 3].forEach(n => {
+    document.getElementById('wStep' + n).style.display = n === step ? 'block' : 'none';
+    document.getElementById('wTag' + n).classList.toggle('active', n === step);
+  });
+}
+
+async function finishWizard() {
+  const majorsArr = Array.from(state.wizardMajors);
+  const customMajor = document.getElementById('wCustomMajor').value.trim();
+  const applied = await api('/api/majors/apply', {
+    method: 'POST',
+    body: JSON.stringify({ majors: majorsArr, custom_major: customMajor, replace_keywords: true }),
+  });
+  const cfg = applied.config;
+
+  const checkedKinds = Array.from(document.querySelectorAll('.w-kind-cb:checked')).map(cb => cb.value);
+  if (checkedKinds.length) cfg.enabled_kinds = checkedKinds;
+
+  document.getElementById('wIncKws').value.split(/[,，]/).map(s => s.trim()).filter(Boolean)
+    .forEach(kw => { cfg.include_keywords[kw] = cfg.include_keywords[kw] || 8; });
+  document.getElementById('wExcKws').value.split(/[,，]/).map(s => s.trim()).filter(Boolean)
+    .forEach(kw => { cfg.exclude_keywords[kw] = cfg.exclude_keywords[kw] || 7; });
+
+  cfg.daily_check_time = document.getElementById('wCheckTime').value || '08:00';
+  cfg.desktop_notify_enabled = document.getElementById('wDesktopNotify').checked;
+  cfg.auto_check_enabled = true;
+  cfg.onboarding_completed = true;
+
+  await api('/api/config', { method: 'PUT', body: JSON.stringify(cfg) });
+  await api('/api/rescore', { method: 'POST', body: '{}' });
+  showMainWorkspace();
+  toast(t('toast_saved'));
+  await loadAll();
+}
+
+// ---- Daily Digest Reader ----
+function renderDigestList() {
+  const unreadCount = state.digests.filter(d => d.unread).length;
+  document.getElementById('navUnreadBadge').innerHTML = unreadCount > 0
+    ? `<span class="badge badge-mid">${unreadCount}</span>` : '';
+
+  const listEl = document.getElementById('digestDateList');
+  if (!state.digests.length) {
+    listEl.innerHTML = `<div class="muted">${esc(t('no_records'))}</div>`;
+    document.getElementById('digestReaderBody').innerHTML =
+      `<div class="muted" style="text-align:center;padding:36px 12px">${esc(t('empty_digest_hint'))}<div style="margin-top:12px"><button class="btn btn-sm" onclick="switchTab('settings')">${esc(t('btn_go_settings'))}</button></div></div>`;
+    return;
+  }
+
+  listEl.innerHTML = state.digests.map(d => `
+    <div class="date-item ${state.activeDigestDate === d.date ? 'active' : ''}" onclick="selectDigest('${esc(d.date)}', true)">
+      <span>${esc(d.date)}</span>
+      ${d.unread ? `<span class="unread-dot" title="${esc(t('unread_title'))}"></span>` : ''}
+    </div>
+  `).join('');
+}
+
+async function selectDigest(dateStr, markAsRead) {
+  state.activeDigestDate = dateStr;
+  const detail = await api('/api/digests/' + encodeURIComponent(dateStr));
+  state.activeDigestDetail = detail;
+  if (markAsRead && detail.unread) {
+    await api('/api/digests/' + encodeURIComponent(dateStr) + '/read', { method: 'POST', body: '{}' });
+    const found = state.digests.find(d => d.date === dateStr);
+    if (found) { found.unread = false; found.read = true; }
+  }
+  renderDigestList();
+  renderDigestReader(detail);
+}
+
+function renderDigestReader(detail) {
+  const box = document.getElementById('digestReaderBody');
+  if (!detail) return;
+  const secs = detail.sections || {};
+  const changed = secs.changed || [];
+  const upcoming = secs.upcoming || [];
+  const opps = secs.opportunities || [];
+  const people = secs.people_lab || [];
+
+  const renderBadges = (it) => {
+    const kws = (it.matched_keywords || []).slice(0, 5).map(k => `<span class="badge badge-low">${esc(k)}</span>`).join('');
+    const flags = (it.flags || []).map(f => {
+      const isHigh = f.includes('高匹配') || f.toLowerCase().includes('high match');
+      return `<span class="badge ${isHigh ? 'badge-high' : 'badge-warn'}">${esc(displayFlag(f))}</span>`;
+    }).join('');
+    return kws + flags;
+  };
+
+  const errs = detail.errors || [];
+  let summaryText = detail.summary || '';
+  if (detail.counts) {
+    summaryText = t('digest_summary', {
+      changed: changed.length,
+      upcoming: upcoming.length,
+      opps: opps.length,
+      people: people.length,
+    });
+    if (errs.length) {
+      summaryText += t('digest_summary_errs', { n: errs.length });
+    }
+  }
+
+  let html = `
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">${esc(detail.subject || detail.date)}</h2>
+      <span class="muted">${esc(detail.date)}</span>
+    </div>
+    <div class="muted" style="margin-bottom:10px">${esc(summaryText)}</div>
+  `;
+  if (errs.length) {
+    html += `<div class="digest-entry" style="border-left:4px solid #f59e0b;background:#fff7ed;color:#9a3412;font-size:13px"><strong>${esc(t('net_notice'))}</strong>${esc(errs.join('; '))}</div>`;
+  }
+
+  html += `<div class="digest-sec"><h3>${esc(t('sec_changed'))} (${changed.length})</h3>`;
+  if (changed.length) {
+    html += changed.map(c => `
+      <div class="digest-entry entry-open">
+        <div class="entry-title">
+          <span class="badge badge-open">${esc(c.change_type === 'OPEN_SIGNAL' ? t('tag_open_signal') : t('tag_page_updated'))}</span>
+          ${esc(c.name)}
+        </div>
+        ${c.summary ? `<div class="entry-meta">${esc(c.summary)}</div>` : ''}
+        ${c.url ? `<div style="margin-top:6px"><a class="btn btn-sm" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(t('btn_open_site'))}</a></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    html += `<div class="muted">${esc(t('empty_changed'))}</div>`;
+  }
+  html += '</div>';
+
+  html += `<div class="digest-sec"><h3>${esc(t('sec_upcoming'))} (${upcoming.length})</h3>`;
+  if (upcoming.length) {
+    html += upcoming.map(u => `
+      <div class="digest-entry entry-ddl">
+        <div class="entry-title">
+          <span class="badge badge-ddl">${esc(u.days_left === 0 ? t('due_today') : t('days_left', { n: u.days_left }))} · ${esc(u.deadline_iso || u.deadline)}</span>
+          ${esc(u.name)}
+        </div>
+        <div>${renderBadges(u)}</div>
+        ${u.url ? `<div style="margin-top:6px"><a class="btn btn-sm" href="${esc(u.url)}" target="_blank" rel="noopener">${esc(t('btn_open_site'))}</a></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    html += `<div class="muted">${esc(t('empty_upcoming'))}</div>`;
+  }
+  html += '</div>';
+
+  html += `<div class="digest-sec"><h3>${esc(t('sec_opps'))} (${opps.length})</h3>`;
+  if (opps.length) {
+    html += opps.map(it => `
+      <div class="digest-entry">
+        <div class="entry-title">
+          <span class="badge badge-mid">${it.score ?? 0}${esc(t('pts_suffix'))}</span>
+          ${esc(it.name)} <span class="muted">(${esc(kindLabel(it.kind))})</span>
+        </div>
+        <div style="margin-bottom:4px">${renderBadges(it)}</div>
+        ${it.notes ? `<div class="entry-meta">${esc(it.notes)}</div>` : ''}
+        ${it.url ? `<div style="margin-top:6px"><a class="btn btn-sm" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(t('btn_open_site'))}</a></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    html += `<div class="muted">${esc(t('empty_opps'))}</div>`;
+  }
+  html += '</div>';
+
+  html += `<div class="digest-sec"><h3>${esc(t('sec_people'))} (${people.length})</h3>`;
+  if (people.length) {
+    html += people.map(it => `
+      <div class="digest-entry">
+        <div class="entry-title">
+          <span class="badge badge-mid">${it.score ?? 0}${esc(t('pts_suffix'))}</span>
+          ${esc(it.name)} <span class="muted">(${esc(kindLabel(it.kind))})</span>
+        </div>
+        <div style="margin-bottom:4px">${renderBadges(it)}</div>
+        ${it.url ? `<div style="margin-top:6px"><a class="btn btn-sm" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(t('btn_open_site'))}</a></div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    html += `<div class="muted">${esc(t('empty_people'))}</div>`;
+  }
+  html += '</div>';
+
+  box.innerHTML = html;
+}
+
+async function runDigestNow() {
+  const btn = document.getElementById('btnRunDigest');
+  btn.disabled = true;
+  btn.textContent = t('btn_running_digest');
+  try {
+    const res = await api('/api/actions/run_digest', { method: 'POST', body: '{}' });
+    const dig = res.digest;
+    const errs = (res.check && res.check.errors) || [];
+    if (errs.length) {
+      toast(t('toast_digest_partial'));
+    } else {
+      toast(t('toast_digest_ok'));
+    }
+    fireBrowserNotification('OpportunityBot', t('notif_digest_sub', { date: dig.date }), dig.summary || t('notif_click_detail'));
+    await loadAll();
+    if (dig && dig.date) {
+      await selectDigest(dig.date, false);
+    }
+  } catch (e) {
+    toast(t('toast_error') + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t('btn_run_digest');
+  }
+}
+
+// ---- Browser Notification API ----
+function fireBrowserNotification(title, subtitle, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(`${title} - ${subtitle}`, { body });
+    n.onclick = () => {
+      window.focus();
+      switchTab('digests');
+      n.close();
+    };
+  } catch (_e) {}
+}
+
+async function enableBrowserNotify() {
+  if (!('Notification' in window)) return toast(t('toast_no_browser_notify'));
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    toast(t('toast_browser_notify_on'));
+    fireBrowserNotification('OpportunityBot', t('notif_browser_on_sub'), t('notif_browser_on_body'));
+  } else {
+    toast(t('toast_browser_notify_denied'));
+  }
+}
+
+async function testDesktopNotify() {
+  const res = await api('/api/actions/notify_test', { method: 'POST', body: '{}' });
+  toast(res.ok ? t('toast_desktop_notify_ok') : (res.message || t('toast_desktop_notify_fail')));
+  fireBrowserNotification('OpportunityBot', t('notif_test_sub'), t('notif_test_body'));
+}
+
+// ---- Settings & Watched URLs ----
+function renderAll() {
+  const cfg = state.config;
+  applyStaticI18n();
+  document.getElementById('hdrTitle').textContent = cfg.project_name || 'OpportunityBot';
+  document.getElementById('cfgAutoSearch').checked = cfg.auto_search_enabled !== false;
+  document.getElementById('cfgAutoCheck').checked = cfg.auto_check_enabled !== false;
+  document.getElementById('cfgCheckTime').value = cfg.daily_check_time || '08:00';
+  document.getElementById('cfgDesktopNotify').checked = cfg.desktop_notify_enabled !== false;
+
+  const selMajors = new Set(cfg.selected_majors || []);
+  document.getElementById('profileMajorGrid').innerHTML = state.majors.map(m => {
+    const sel = selMajors.has(m.id);
+    return `<label class="chip ${sel ? 'selected' : ''}">
+      <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleProfileMajor('${esc(m.id)}', this.checked)" />
+      ${esc(majorName(m))}
+    </label>`;
+  }).join('');
+  document.getElementById('pCustomMajor').value = cfg.custom_major || '';
+  document.getElementById('pCustomMajorRow').style.display = selMajors.has('other') ? 'flex' : 'none';
+
+  const enabled = new Set(cfg.enabled_kinds || []);
+  document.getElementById('kindsContainer').innerHTML = (cfg.available_kinds || []).map(k => `
+    <label class="chip ${enabled.has(k.id) ? 'selected' : ''}">
+      <input type="checkbox" ${enabled.has(k.id) ? 'checked' : ''} onchange="toggleKind('${esc(k.id)}', this.checked)" />
+      ${esc(kindLabel(k.id))}
+    </label>
+  `).join('');
+
+  document.getElementById('newKind').innerHTML = (cfg.available_kinds || [])
+    .map(k => `<option value="${esc(k.id)}">${esc(kindLabel(k.id))}</option>`).join('');
+
+  renderKwList('incKeywords', cfg.include_keywords || {}, 'include');
+  renderKwList('excKeywords', cfg.exclude_keywords || {}, 'exclude');
+
+  const flags = cfg.eligibility_flags || [];
+  document.getElementById('flagsContainer').innerHTML = flags.map((f, idx) => `
+    <label class="chip ${f.enabled ? 'selected' : ''}">
+      <input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="state.config.eligibility_flags[${idx}].enabled = this.checked; renderAll()" />
+      ${esc(flagToggleLabel(f))}
+    </label>
+  `).join('');
+
+  renderDigestList();
+  renderItems();
+  renderSources();
+}
+
+function toggleProfileMajor(id, checked) {
+  const set = new Set(state.config.selected_majors || []);
+  if (checked) set.add(id); else set.delete(id);
+  state.config.selected_majors = Array.from(set);
+  renderAll();
+}
+
+async function applySelectedMajors() {
+  const custom = document.getElementById('pCustomMajor').value.trim();
+  await api('/api/majors/apply', {
+    method: 'POST',
+    body: JSON.stringify({ majors: state.config.selected_majors || [], custom_major: custom, replace_keywords: false }),
+  });
+  toast(t('toast_majors_applied'));
+  await loadAll();
+}
+
+function toggleKind(id, checked) {
+  const set = new Set(state.config.enabled_kinds || []);
+  if (checked) set.add(id); else set.delete(id);
+  state.config.enabled_kinds = Array.from(set);
+  renderAll();
+}
+
+function renderKwList(elId, mapObj, mode) {
+  const entries = Object.entries(mapObj);
+  document.getElementById(elId).innerHTML = entries.map(([kw, wt]) => `
+    <div class="kw-row">
+      <span class="kw-name">${esc(kw)}</span>
+      <input type="range" min="1" max="10" value="${wt}" oninput="setKw('${mode}','${esc(kw)}', this.value, this)" />
+      <input type="number" min="1" max="10" value="${wt}" onchange="setKw('${mode}','${esc(kw)}', this.value, this)" />
+      <button class="btn btn-sm btn-danger" onclick="delKw('${mode}','${esc(kw)}')">${esc(t('btn_del_short'))}</button>
+    </div>
+  `).join('') || `<div class="muted">${esc(t('empty_list'))}</div>`;
+}
+
+function setKw(mode, kw, val, el) {
+  const v = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+  const map = mode === 'include' ? state.config.include_keywords : state.config.exclude_keywords;
+  map[kw] = v;
+  const row = el.closest('.kw-row');
+  row.querySelector('input[type="range"]').value = v;
+  row.querySelector('input[type="number"]').value = v;
+}
+function delKw(mode, kw) {
+  const map = mode === 'include' ? state.config.include_keywords : state.config.exclude_keywords;
+  delete map[kw];
+  renderAll();
+}
+function addKeyword(mode) {
+  const kw = document.getElementById(mode === 'include' ? 'addIncKw' : 'addExcKw').value.trim();
+  const wt = parseInt(document.getElementById(mode === 'include' ? 'addIncWt' : 'addExcWt').value, 10) || 5;
+  if (!kw) return;
+  const map = mode === 'include' ? state.config.include_keywords : state.config.exclude_keywords;
+  map[kw] = Math.max(1, Math.min(10, wt));
+  document.getElementById(mode === 'include' ? 'addIncKw' : 'addExcKw').value = '';
+  renderAll();
+}
+
+async function saveSettings() {
+  state.config.auto_search_enabled = document.getElementById('cfgAutoSearch').checked;
+  state.config.auto_check_enabled = document.getElementById('cfgAutoCheck').checked;
+  state.config.daily_check_time = document.getElementById('cfgCheckTime').value || '08:00';
+  state.config.desktop_notify_enabled = document.getElementById('cfgDesktopNotify').checked;
+  state.config.custom_major = document.getElementById('pCustomMajor').value.trim();
+  state.config.onboarding_completed = true;
+  await api('/api/config', { method: 'PUT', body: JSON.stringify(state.config) });
+  await api('/api/rescore', { method: 'POST', body: '{}' });
+  toast(t('toast_saved'));
+  await loadAll();
+}
+
+function renderItems() {
+  const tbody = document.getElementById('itemsTbody');
+  const list = [...state.items].sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center;padding:22px">${esc(t('empty_watched'))}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(it => {
+    const st = itemStatusDisplay(it);
+    const flags = (it.flags || []).map(f => {
+      const isHigh = f.includes('高匹配') || f.toLowerCase().includes('high match');
+      return `<span class="badge ${isHigh ? 'badge-high' : 'badge-warn'}">${esc(displayFlag(f))}</span>`;
+    }).join('');
+    const ddl = (it.days_left !== null && it.days_left !== undefined && it.days_left >= 0)
+      ? `<span class="badge badge-ddl">${esc(it.deadline_iso)} (${esc(t('days_left_short', { n: it.days_left }))})</span>`
+      : esc(it.deadline || '-');
+    return `<tr>
+      <td><strong>${esc(it.name)}</strong></td>
+      <td>${esc(kindLabel(it.kind))}</td>
+      <td><span class="badge ${st.cls}">${esc(st.text)}</span></td>
+      <td><span class="badge badge-mid">${it.score ?? 0}${esc(t('pts_suffix'))}</span> ${flags}</td>
+      <td>${ddl}</td>
+      <td>
+        ${it.url ? `<a class="btn btn-sm" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(t('btn_open'))}</a>` : ''}
+        <button class="btn btn-sm" onclick="ignoreItem('${esc(it.id)}')">${esc(t('btn_ignore'))}</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('${esc(it.id)}')">${esc(t('btn_delete'))}</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function addItem() {
+  const name = document.getElementById('newName').value.trim();
+  const url = document.getElementById('newUrl').value.trim();
+  if (!name && !url) return toast(t('toast_need_name_url'));
+  await api('/api/items', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: name || url,
+      url,
+      kind: document.getElementById('newKind').value || 'research',
+      deadline: document.getElementById('newDeadline').value.trim(),
+      watch: true,
+      status: 'watching',
+    }),
+  });
+  document.getElementById('newName').value = '';
+  document.getElementById('newUrl').value = '';
+  document.getElementById('newDeadline').value = '';
+  toast(t('toast_added'));
+  await loadAll();
+}
+
+async function ignoreItem(id) {
+  await api('/api/items/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: 'excluded', watch: false }) });
+  toast(t('toast_ignored'));
+  await loadAll();
+}
+
+async function deleteItem(id) {
+  await api('/api/items/' + encodeURIComponent(id), { method: 'DELETE' });
+  toast(t('toast_deleted'));
+  await loadAll();
+}
+
+function renderSources() {
+  document.getElementById('sourcesList').innerHTML = state.sources.length
+    ? state.sources.map(s => `<div class="row" style="justify-content:space-between;margin:4px 0"><span>${esc(s.name)} (${esc(s.url)})</span><button class="btn btn-sm btn-danger" onclick="deleteSource('${esc(s.id)}')">${esc(t('btn_del_short'))}</button></div>`).join('')
+    : esc(t('empty_sources'));
+}
+
+async function addSource() {
+  const url = document.getElementById('srcUrl').value.trim();
+  if (!url) return toast(t('toast_need_url'));
+  await api('/api/sources', {
+    method: 'POST',
+    body: JSON.stringify({ name: document.getElementById('srcName').value.trim() || url, url, type: document.getElementById('srcType').value }),
+  });
+  document.getElementById('srcName').value = '';
+  document.getElementById('srcUrl').value = '';
+  toast(t('toast_source_added'));
+  await loadAll();
+}
+
+async function deleteSource(id) {
+  await api('/api/sources/' + encodeURIComponent(id), { method: 'DELETE' });
+  await loadAll();
+}
+
+async function shutdownApp() {
+  if (!confirm(t('confirm_shutdown'))) return;
+  try { await api('/api/actions/shutdown', { method: 'POST', body: '{}' }); } catch (_e) {}
+  document.getElementById('shutdownScreen').style.display = 'flex';
+}
+
+loadAll().catch(err => toast(t('toast_load_fail') + err.message));
+</script>
+</body>
+</html>
